@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#123c2a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Refeições" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>App de refeições para dieta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3e9; --surface:#ffffff; --surface2:#f6f9f1; --ink:#15301f; --muted:#5b6f60;
+    --line:#d9e3d2; --green:#1d6a4a; --green-deep:#123c2a; --tomato:#e4572e; --yellow:#f2b705;
+    --chip:#e7efe0; --shadow:0 18px 40px rgba(18,60,42,.12);
+    --lidl:#0050aa; --pingo:#007a33; --continente:#c8102e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1710; --surface:#15241a; --surface2:#1a2c20; --ink:#ecf4ec; --muted:#a7bda9;
+      --line:#2a4232; --green:#4cc38a; --green-deep:#0f2c1e; --tomato:#ff7a4d; --yellow:#f2b705;
+      --chip:#203626; --shadow:0 18px 40px rgba(0,0,0,.35);
+      --lidl:#6db3ff; --pingo:#5fd68a; --continente:#ff8a8a;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif; font-size:16px; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit}
+  button{cursor:pointer; min-height:40px}
+  h1,h2,h3{font-family:"Bricolage Grotesque","Archivo",sans-serif; line-height:1.05; margin:0}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; overflow:hidden; color:#f4f8ee;
+    background:var(--green-deep) url("hero.webp") center right/cover no-repeat;
+    min-height:300px; display:flex; align-items:flex-end;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(10,38,24,.92) 0%, rgba(10,38,24,.78) 42%, rgba(10,38,24,.12) 78%);
+  }
+  .hero-inner{position:relative; max-width:1240px; margin:0 auto; width:100%; padding:44px 22px 34px}
+  .hero .kicker{
+    display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:.82rem;
+    letter-spacing:.04em; text-transform:uppercase; color:#ffe9a8;
+  }
+  .hero .kicker::before{content:""; width:26px; height:3px; background:var(--yellow); border-radius:2px}
+  .hero h1{font-size:clamp(2.1rem,5.4vw,3.6rem); font-weight:800; max-width:11ch; margin-top:10px}
+  .hero p{max-width:46ch; margin:14px 0 0; color:#dcead9; font-size:1.02rem}
+  .hero-stores{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+  .store-pill{
+    display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35);
+    font-weight:700; font-size:.88rem; backdrop-filter:blur(4px);
+  }
+  .store-pill .dot{width:9px;height:9px;border-radius:50%}
+  .dot-lidl{background:#ffd200}.dot-pingo{background:#37c978}.dot-cont{background:#e5484d}
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:1240px; margin:0 auto; padding:26px 22px 70px}
+  .layout{display:grid; grid-template-columns:370px 1fr; gap:26px; align-items:start}
+  @media (max-width:920px){ .layout{grid-template-columns:1fr} }
+
+  /* ---------- Control panel ---------- */
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:22px;
+    padding:22px; box-shadow:var(--shadow); position:sticky; top:18px;
+  }
+  @media (max-width:920px){ .panel{position:static} }
+  .panel h2{font-size:1.35rem; font-weight:800}
+  .panel .sub{color:var(--muted); font-size:.92rem; margin:6px 0 18px}
+  .field{margin-bottom:20px}
+  .field-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:8px}
+  .field-head label{font-weight:700; font-size:.95rem}
+  .field-head .val{font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--green); white-space:nowrap}
+  .field .hint{color:var(--muted); font-size:.82rem; margin-top:5px}
+  input[type=range]{width:100%; accent-color:var(--green); height:36px; margin:0; cursor:pointer}
+  .seg{display:flex; background:var(--chip); border-radius:13px; padding:4px; gap:4px}
+  .seg button{
+    flex:1; border:0; background:transparent; color:var(--muted); font-weight:700;
+    border-radius:10px; padding:8px 4px; font-size:.9rem; min-height:40px;
+  }
+  .seg button[aria-pressed=true]{background:var(--surface); color:var(--ink); box-shadow:0 2px 8px rgba(18,60,42,.16)}
+  #store{display:grid; grid-template-columns:1fr 1fr}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    border:1.5px solid var(--line); background:var(--surface2); color:var(--ink);
+    border-radius:999px; padding:8px 15px; font-weight:600; font-size:.9rem; min-height:40px;
+  }
+  .chip[aria-pressed=true]{background:var(--tomato); border-color:var(--tomato); color:#fff}
+  .generate{
+    width:100%; border:0; border-radius:15px; padding:15px; margin-top:4px;
+    background:var(--green); color:#fff; font-weight:800; font-size:1.05rem;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  @media (prefers-color-scheme: dark){ .generate{color:#0c1710} }
+  .generate:active{transform:translateY(1px)}
+  .panel-note{color:var(--muted); font-size:.82rem; margin:14px 2px 0}
+
+  /* ---------- Summary ---------- */
+  .summary{
+    background:var(--green-deep); color:#eef6ea; border-radius:22px; padding:22px;
+    box-shadow:var(--shadow); margin-bottom:22px;
+  }
+  .summary h2{font-size:1.3rem; font-weight:800; color:#fff}
+  .summary .plan-line{color:#bcd6c0; margin:5px 0 18px; font-size:.94rem}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+  @media (max-width:640px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat .num{font-family:"IBM Plex Mono",monospace; font-size:1.45rem; font-weight:600; color:#fff}
+  .stat .num small{font-size:.85rem; color:#bcd6c0}
+  .stat .lbl{color:#bcd6c0; font-size:.82rem; font-weight:600; margin-top:2px}
+  .bar{height:7px; border-radius:99px; background:rgba(255,255,255,.18); margin-top:9px; overflow:hidden}
+  .bar i{display:block; height:100%; border-radius:99px; background:var(--yellow); transition:width .45s ease}
+  .bar i.over{background:var(--tomato)}
+  .summary-actions{display:flex; flex-wrap:wrap; gap:9px; margin-top:18px}
+  .summary-actions:empty{display:none}
+  .fix-btn{
+    border:1.5px solid rgba(255,255,255,.45); background:transparent; color:#fff;
+    border-radius:999px; padding:9px 16px; font-weight:700; font-size:.9rem;
+  }
+  .fix-btn:hover{background:rgba(255,255,255,.12)}
+  .budget-note{color:#ffd9c9; font-weight:700; font-size:.92rem; align-self:center}
+
+  /* ---------- Meals ---------- */
+  .day-head{display:flex; align-items:baseline; gap:12px; margin:26px 2px 13px}
+  .day-head:first-of-type{margin-top:4px}
+  .day-head h3{font-size:1.25rem; font-weight:800}
+  .day-head span{color:var(--muted); font-size:.88rem; font-family:"IBM Plex Mono",monospace}
+  .meals{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px}
+  @media (max-width:420px){ .meals{grid-template-columns:1fr} }
+  .meal{
+    background:var(--surface); border:1px solid var(--line); border-radius:20px;
+    padding:18px; display:flex; flex-direction:column; gap:10px;
+  }
+  .meal-top{display:flex; justify-content:space-between; align-items:center; gap:10px}
+  .meal-type{
+    font-weight:800; font-size:.76rem; letter-spacing:.07em; text-transform:uppercase;
+    padding:5px 10px; border-radius:999px; background:var(--chip); color:var(--green);
+  }
+  .meal-type.t-lanche{background:#fdf0d3; color:#8a6200}
+  @media (prefers-color-scheme: dark){ .meal-type.t-lanche{background:#3a2f10; color:#f2c94c} }
+  .meal-time{display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:.86rem; font-weight:600}
+  .meal h4{font-family:"Bricolage Grotesque",sans-serif; font-size:1.18rem; font-weight:700; line-height:1.15; margin:0}
+  .meal .desc{color:var(--muted); font-size:.9rem; margin:0}
+  .macros{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.88rem}
+  .macros b{font-family:"IBM Plex Mono",monospace; font-weight:600}
+  .macros .kcal{color:var(--tomato); font-weight:800}
+  .macros span{color:var(--muted)}
+  .macros span b{color:var(--ink)}
+  .ings{list-style:none; margin:2px 0 0; padding:12px 0 0; border-top:1px dashed var(--line); display:grid; gap:7px}
+  .ings li{display:flex; justify-content:space-between; gap:10px; font-size:.87rem; align-items:baseline}
+  .ings .ing-name{min-width:0}
+  .ings .ing-qty{color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:.8rem; white-space:nowrap}
+  .ings .ing-store{font-weight:800; font-size:.72rem; letter-spacing:.03em; white-space:nowrap}
+  .st-lidl{color:var(--lidl)} .st-pingo{color:var(--pingo)} .st-cont{color:var(--continente)}
+  .meal-foot{display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:6px}
+  .meal-cost{font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:1.02rem}
+  .meal-cost small{display:block; font-family:"Archivo",sans-serif; color:var(--muted); font-size:.74rem; font-weight:600}
+  .swap{
+    border:1.5px solid var(--line); background:var(--surface2); color:var(--ink);
+    border-radius:999px; padding:8px 15px; font-weight:700; font-size:.88rem;
+    display:inline-flex; align-items:center; gap:7px;
+  }
+  .swap:hover{border-color:var(--green); color:var(--green)}
+  .empty{
+    background:var(--surface); border:1.5px dashed var(--line); border-radius:20px;
+    padding:34px 22px; text-align:center; color:var(--muted);
+  }
+  .empty h3{color:var(--ink); margin-bottom:8px}
+
+  /* ---------- Shopping ---------- */
+  .shopping{
+    background:var(--surface); border:1px solid var(--line); border-radius:22px;
+    padding:22px; margin-top:30px; box-shadow:var(--shadow);
+  }
+  .shopping-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px}
+  .shopping h2{font-size:1.4rem; font-weight:800}
+  .copy-btn{
+    border:0; background:var(--ink); color:var(--bg); border-radius:999px;
+    padding:10px 18px; font-weight:700; display:inline-flex; gap:8px; align-items:center;
+  }
+  .shop-store{margin-top:20px}
+  .shop-store h3{font-size:1.05rem; font-weight:800; display:flex; align-items:center; gap:9px}
+  .shop-store h3 .dot{width:11px;height:11px;border-radius:50%}
+  .shop-store h3 .store-total{margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:1rem}
+  .shop-list{list-style:none; margin:12px 0 0; padding:0}
+  .shop-list li{
+    display:flex; justify-content:space-between; gap:14px; padding:10px 2px;
+    border-top:1px solid var(--line); font-size:.94rem; align-items:baseline;
+  }
+  .shop-list .p-name{font-weight:600}
+  .shop-list .p-meta{color:var(--muted); font-size:.83rem; display:block; margin-top:1px}
+  .shop-list .p-price{font-family:"IBM Plex Mono",monospace; font-weight:600; white-space:nowrap}
+  .totals{
+    display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:22px;
+  }
+  @media (max-width:520px){ .totals{grid-template-columns:1fr} }
+  .total-box{background:var(--surface2); border:1px solid var(--line); border-radius:16px; padding:16px}
+  .total-box .t-num{font-family:"IBM Plex Mono",monospace; font-size:1.5rem; font-weight:600}
+  .total-box .t-lbl{font-weight:700; margin-top:2px}
+  .total-box .t-note{color:var(--muted); font-size:.85rem; margin-top:3px}
+  .fineprint{color:var(--muted); font-size:.84rem; margin-top:18px; max-width:72ch}
+  .shop-list .p-name a{color:inherit; text-decoration:underline dotted var(--muted) 1px; text-underline-offset:3px}
+  .shop-list .p-name a:hover{color:var(--green)}
+  .tag-real,.tag-ex,.tag-conf{font-weight:800; font-size:.68rem; letter-spacing:.04em; text-transform:uppercase;
+    padding:2px 7px; border-radius:999px; vertical-align:1px; white-space:nowrap}
+  .tag-real{background:var(--chip); color:var(--pingo)}
+  .tag-ex{background:#fdf0d3; color:#8a6200}
+  .tag-conf{background:#fde3d8; color:#9a3a14}
+  @media (prefers-color-scheme: dark){ .tag-ex{background:#3a2f10; color:#f2c94c} .tag-conf{background:#3d2013; color:#ffb38f} }
+  .price-source{color:var(--muted); font-size:.86rem; margin:14px 2px 0; max-width:72ch}
+  .price-source b{color:var(--ink)}
+  .toast{
+    position:fixed; left:50%; bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px); background:var(--ink); color:var(--bg);
+    padding:13px 22px; border-radius:999px; font-weight:700; z-index:50;
+    transition:transform .35s ease; box-shadow:var(--shadow); max-width:90vw; text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  svg.ic{width:17px;height:17px;flex:none}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important; scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="kicker">Plano de refeições</span>
+    <h1>O que queres comer esta semana?</h1>
+    <p>Diz quantas refeições queres, as calorias e a proteína por dia e quanto podes gastar. A app monta o plano e a lista de compras.</p>
+    <div class="hero-stores">
+      <span class="store-pill"><span class="dot dot-pingo"></span>Pingo Doce · preços reais</span>
+      <span class="store-pill"><span class="dot dot-cont"></span>Continente · preços reais</span>
+      <span class="store-pill"><span class="dot dot-lidl"></span>Lidl · folheto semanal</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+
+    <aside class="panel" aria-label="Objetivos do plano">
+      <h2>O teu objetivo</h2>
+      <p class="sub">Ajusta e o plano refaz-se na hora.</p>
+
+      <div class="field">
+        <div class="field-head"><label for="meals">Quantas refeições?</label><span class="val" id="meals-val"></span></div>
+        <input type="range" id="meals" min="3" max="28" step="1" value="14">
+        <div class="hint" id="meals-hint"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Refeições por dia</label></div>
+        <div class="seg" id="perday" role="group" aria-label="Refeições por dia">
+          <button type="button" data-v="3" aria-pressed="false">3</button>
+          <button type="button" data-v="4" aria-pressed="true">4</button>
+          <button type="button" data-v="5" aria-pressed="false">5</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="kcal">Calorias por dia</label><span class="val" id="kcal-val"></span></div>
+        <input type="range" id="kcal" min="1200" max="2600" step="50" value="1600">
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="protein">Proteína por dia</label><span class="val" id="protein-val"></span></div>
+        <input type="range" id="protein" min="60" max="190" step="5" value="120">
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="budget">Orçamento do plano</label><span class="val" id="budget-val"></span></div>
+        <input type="range" id="budget" min="10" max="140" step="5" value="55">
+        <div class="hint" id="budget-hint"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Onde vais às compras?</label></div>
+        <div class="seg" id="store" role="group" aria-label="Supermercado">
+          <button type="button" data-v="pingo" aria-pressed="true">Pingo Doce</button>
+          <button type="button" data-v="continente" aria-pressed="false">Continente</button>
+          <button type="button" data-v="lidl" aria-pressed="false">Lidl</button>
+          <button type="button" data-v="comparar" aria-pressed="false">Comparar todas</button>
+        </div>
+        <div class="hint">Preços verificados a 22/12/2026: Pingo Doce 39 de 41 ingredientes com preço real da loja online; Continente 41 de 41; Lidl só as promoções do folheto em vigor, 21–27/12/2026 (7 de 41) — os restantes ficam «preço por confirmar». Em «Comparar todas», cada ingrediente vai para a loja com o menor preço unitário confirmado; se só uma loja tiver preço, usa-se essa.</div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Prioridade</label></div>
+        <div class="seg" id="priority" role="group" aria-label="Prioridade">
+          <button type="button" data-v="equilibrado" aria-pressed="true">Equilibrado</button>
+          <button type="button" data-v="barato" aria-pressed="false">Barato</button>
+          <button type="button" data-v="proteina" aria-pressed="false">+Proteína</button>
+          <button type="button" data-v="leve" aria-pressed="false">Leve</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Tempo máximo a cozinhar</label></div>
+        <div class="seg" id="maxtime" role="group" aria-label="Tempo máximo">
+          <button type="button" data-v="15" aria-pressed="false">15 min</button>
+          <button type="button" data-v="25" aria-pressed="true">25 min</button>
+          <button type="button" data-v="45" aria-pressed="false">45 min</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Sem…</label></div>
+        <div class="chips" id="exclude">
+          <button type="button" class="chip" data-v="peixe" aria-pressed="false">Peixe</button>
+          <button type="button" class="chip" data-v="carne" aria-pressed="false">Carne e aves</button>
+          <button type="button" class="chip" data-v="lactose" aria-pressed="false">Lactose</button>
+          <button type="button" class="chip" data-v="gluten" aria-pressed="false">Glúten</button>
+        </div>
+      </div>
+
+      <button type="button" class="generate" id="generate">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Preparar outras refeições
+      </button>
+      <p class="panel-note">Pingo Doce e Continente: preços das lojas online (pingodoce.pt e continente.pt) verificados a 22 de dezembro de 2026; podem variar na loja física. No Continente, o sortido e a disponibilidade podem depender da loja de entrega/código postal e os descontos do Cartão Continente não estão incluídos. Lidl: o Lidl Portugal não publica o catálogo completo — só há preços das promoções do folheto semanal (lidl.pt), válidas de 21 a 27 de dezembro de 2026 e sujeitas a stock e à loja; preços Lidl Plus assinalados. Sem preço confirmado, o ingrediente fica assinalado e fora dos totais.</p>
+    </aside>
+
+    <main>
+      <section class="summary" aria-label="Resumo do plano">
+        <h2 id="summary-title">O teu plano</h2>
+        <p class="plan-line" id="summary-line"></p>
+        <div class="stats">
+          <div class="stat">
+            <div class="num" id="st-kcal">–</div>
+            <div class="lbl" id="st-kcal-lbl">kcal / dia</div>
+            <div class="bar"><i id="bar-kcal"></i></div>
+          </div>
+          <div class="stat">
+            <div class="num" id="st-protein">–</div>
+            <div class="lbl" id="st-protein-lbl">proteína / dia</div>
+            <div class="bar"><i id="bar-protein"></i></div>
+          </div>
+          <div class="stat">
+            <div class="num" id="st-cost">–</div>
+            <div class="lbl" id="st-cost-lbl">custo do que se come</div>
+            <div class="bar"><i id="bar-cost"></i></div>
+          </div>
+          <div class="stat">
+            <div class="num" id="st-checkout">–</div>
+            <div class="lbl">total no caixa</div>
+            <div class="bar"><i id="bar-checkout"></i></div>
+          </div>
+        </div>
+        <div class="summary-actions" id="summary-actions"></div>
+      </section>
+
+      <div id="plan"></div>
+
+      <section class="shopping" aria-label="Lista de compras">
+        <div class="shopping-head">
+          <h2>Lista de compras</h2>
+          <button type="button" class="copy-btn" id="copy-list">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar lista
+          </button>
+        </div>
+        <div id="shopping-body"></div>
+        <div class="totals">
+          <div class="total-box">
+            <div class="t-num" id="total-consumed">–</div>
+            <div class="t-lbl">Custo do que se come</div>
+            <div class="t-note">Só a parte dos produtos que entra nestas refeições.</div>
+          </div>
+          <div class="total-box">
+            <div class="t-num" id="total-checkout">–</div>
+            <div class="t-lbl">Total no caixa</div>
+            <div class="t-note">Embalagens inteiras. O que sobrar fica para a semana seguinte.</div>
+          </div>
+        </div>
+        <p class="price-source"><b>Fontes dos preços (verificadas a 22/12/2026):</b> Pingo Doce — loja online (pingodoce.pt), 39 de 41 ingredientes com preço. Continente — loja online (continente.pt), 41 de 41 ingredientes com preço; o sortido e a disponibilidade podem variar conforme a loja de entrega/código postal (o lombo de salmão estava assinalado indisponível online à data) e os descontos do Cartão Continente não estão incluídos; promoções com validade indicada no produto. Nas duas lojas, produtos a peso usam o preço por kg do site e o total no caixa é o custo do peso usado; preços online podem diferir dos da loja física. Lidl — folheto «Promoções Semanais» de 21 a 27/12/2026 (lidl.pt), apenas 7 de 41 ingredientes com preço confirmado, todos em promoção e alguns só com Lidl Plus; promoções podem variar por loja e stock. Itens assinalados «preço por confirmar» não entram nos totais (totais com ≥).</p>
+        <p class="fineprint">Valores nutricionais aproximados por porção. Este plano é um ponto de partida para organizar refeições, não substitui aconselhamento de um nutricionista — sobretudo se houver alguma condição de saúde.</p>
+      </section>
+    </main>
+
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= Produtos e preços =================
+   Pingo Doce: produtos e preços reais da loja online (pingodoce.pt),
+   verificados a 22/12/2026 (39/41). Preço null = preço por confirmar
+   (não entra nos totais).
+   Continente: produtos e preços reais da loja online (continente.pt),
+   verificados a 22/12/2026 — 41/41 ingredientes, em CONTINENTE abaixo.
+   Sortido/disponibilidade podem variar por loja de entrega/código
+   postal; descontos do Cartão Continente não incluídos.
+   Lidl: o Lidl Portugal não publica catálogo completo; só há preços das
+   promoções do folheto semanal em vigor (21–27/12/2026, lidl.pt,
+   verificado a 22/12/2026) — 7/41 ingredientes, em LIDL_REAL abaixo.
+   Os restantes ficam «preço por confirmar». Os campos Lidl de BASES
+   (nome/embalagem/preço antigos) já não são usados.
+   [id, nome, produtoLidl, embalagem, qtdEmbalagem, unidade, preçoLidl,
+    produtoPingo, embalagemPingo, qtdPingo, preçoPingo, urlPingo, nota, aPeso] */
+var BASES = [
+["iogurte","Iogurte grego ligeiro natural","Milbona Iogurte Grego 0%","500 g",500,"g",1.79,"Iogurte Grego Ligeiro Natural Pingo Doce","1 kg",1000,2.25,"https://www.pingodoce.pt/home/produtos/iogurtes-e-sobremesas/iogurtes/naturais/iogurte-grego-ligeiro-natural-pingo-doce-992812.html","",0],
+["quark","Skyr natural 0%","Milbona Queijo Fresco Batido 0%","500 g",500,"g",1.49,"Iogurte Skyr Natural Go Active","150 g",150,0.79,"https://www.pingodoce.pt/home/produtos/iogurtes-e-sobremesas/iogurtes/proteina/iogurte-skyr-natural-go-active-846908.html","queijo fresco batido magro, 0% gordura",0],
+["aveia","Flocos de aveia integrais","Crownfield Flocos de Aveia","500 g",500,"g",0.79,"Flocos de Aveia Integral Finos Pingo Doce","1 kg",1000,1.65,"https://www.pingodoce.pt/home/produtos/bolachas-cereais-e-guloseimas/cereais-barras-e-bolsas-de-fruta/cereais-linha-e-fibra/flocos-de-aveia-integral-finos-pingo-doce-1011748.html","",0],
+["frutos","Frutos silvestres congelados","Freshona Frutos Vermelhos Congelados","500 g",500,"g",2.49,"Frutos Silvestres Congelados Pingo Doce","650 g",650,3.39,"https://www.pingodoce.pt/home/produtos/congelados/frutas-e-vegetais/frutas-congeladas/frutos-silvestres-congelados-pingo-doce-773780.html","",0],
+["banana","Banana","Banana (kg)","1 kg",1000,"g",1.29,"Banana Importada Nossa Fruta e Legumes","a peso · 1,19 €/kg",1000,1.19,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/frutas/fruta-da-epoca/banana-importada-nossa-fruta-e-legumes-43218.html","",1],
+["ovos","Ovos M","Ovos M — dúzia","12 un",12,"un",2.19,"Ovos de Solo Classe M Pingo Doce","12 un",12,2.99,"https://www.pingodoce.pt/home/produtos/as-nossas-marcas/pingo-doce/ovos-de-solo-classe-m-pingo-doce-889028.html","",0],
+["pao","Pão de forma 12 cereais","Pão Integral Fatiado","500 g",500,"g",1.19,"Pão de Forma 12 Cereais Pingo Doce","600 g",600,1.29,"https://www.pingodoce.pt/home/produtos/padaria-e-pastelaria/pao-embalado/pao-de-forma-e-embalado/pao-de-forma-12-cereais-pingo-doce-955563.html","",0],
+["leite","Leite magro","Pilos Leite Magro","1 L",1000,"ml",0.89,"Leite UHT Magro Pingo Doce","1 L",1000,0.85,"https://www.pingodoce.pt/home/produtos/leite-e-bebidas-vegetais/leite/leite-magro/leite-uht-magro-pingo-doce-48149.html","",0],
+["frango","Peito de frango","Peito de Frango (kg)","1 kg",1000,"g",6.49,"Peito de Frango a granel Nosso Talho","a peso · 6,49 €/kg",1000,6.49,"https://www.pingodoce.pt/home/produtos/talho/aves/frango/peito-de-frango-a-granel-nosso-talho-544184.html","",1],
+["peru","Bifes de peru","Bifes de Peru","500 g",500,"g",4.29,"Bifes de Peru Embalados Pingo Doce","emb. ≈600 g · 8,99 €/kg",1000,8.99,"https://www.pingodoce.pt/home/produtos/talho/aves/peru/bifes-de-peru-embalados-pingo-doce-474570.html","peso da embalagem aproximado",1],
+["picada","Carne picada de vitelão","Carne Picada de Vaca Magra","500 g",500,"g",5.49,"Preparado de Carne Picada de Vitelão Nosso Talho","a peso · 12,99 €/kg",1000,12.99,"https://www.pingodoce.pt/home/produtos/talho/vitela-vitelao-e-bovino/vitela-e-vitelao/preparado-de-carne-picada-de-vitelao-nosso-talho-622075.html","pode conter vestígios de porco",1],
+["atum","Atum ao natural","Nixe Atum ao Natural","120 g",120,"g",0.99,"Atum Posta ao Natural Pingo Doce","85 g escorridos",85,0.94,"https://www.pingodoce.pt/home/produtos/mercearia/conservas/atum/atum-posta-ao-natural-pingo-doce-559260.html","",0],
+["salmao","Salmão fresco","Filetes de Salmão Fresco","250 g",250,"g",4.99,"Tranche de Salmão Fresco Nossa Peixaria","150 g",150,3.49,"https://www.pingodoce.pt/home/produtos/peixaria/peixe/atum-e-salmao/tranche-de-salmao-fresco-nossa-peixaria-835854.html","",0],
+["pescada","Filetes de pescada","Ocean Sea Filetes de Pescada","400 g",400,"g",3.99,"Filetes de Pescada do Cabo Congelados Nossa Peixaria","800 g",800,6.99,"https://www.pingodoce.pt/home/produtos/peixaria/peixe/pescada/filetes-de-pescada-do-cabo-congelados-nossa-peixaria-895979.html","",0],
+["grao","Grão-de-bico cozido","Freshona Grão-de-Bico Cozido","400 g",400,"g",0.69,"Grão de Bico Cozido em Frasco Pingo Doce","frasco 540 g (400 g escorridos)",400,0.85,"https://www.pingodoce.pt/home/produtos/mercearia/conservas/feijao-grao-e-outros/grao-de-bico-cozido-em-frasco-pingo-doce-4965.html","",0],
+["lentilhas","Lentilhas verdes secas","Lentilhas Secas","500 g",500,"g",1.19,"Lentilhas Verdes Pingo Doce","500 g",500,1.19,"https://www.pingodoce.pt/home/produtos/mercearia/arroz-massa-e-leguminosas/leguminosas/lentilhas-verdes-pingo-doce-959055.html","",0],
+["tofu","Tofu natural","Vemondo Tofu Natural","400 g",400,"g",1.99,"Tofu Biológico Pingo Doce Biológico","250 g",250,1.49,"https://www.pingodoce.pt/home/produtos/alternativas-alimentares/produtos-biologicos/tofu-biologico-pingo-doce-biologico-957199.html","",0],
+["arroz","Arroz basmati (seco)","Golden Sun Arroz Basmati","1 kg",1000,"g",1.79,"Arroz Basmati Pingo Doce","1 kg",1000,1.89,"https://www.pingodoce.pt/home/produtos/mercearia/arroz-massa-e-leguminosas/arroz/arroz-basmati-pingo-doce-651101.html","",0],
+["massa","Esparguete integral (seco)","Combino Esparguete Integral","500 g",500,"g",0.95,"Massa Esparguete Integral Pingo Doce","500 g",500,1.09,"https://www.pingodoce.pt/home/produtos/mercearia/arroz-massa-e-leguminosas/massa/massa-esparguete-integral-pingo-doce-761519.html","",0],
+["batatadoce","Batata-doce","Batata-Doce (kg)","1 kg",1000,"g",1.49,"Batata Doce Polpa Laranja Embalada Nossa Fruta e Legumes","1 kg",1000,2.29,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/batatas-cebolas-e-alhos/batata-doce-polpa-laranja-embalada-nossa-fruta-e-legumes-967395.html","",0],
+["batata","Batata","Batata (kg)","1 kg",1000,"g",0.99,"Batata para Cozer e Assar Embalada Os Nossos Frescos","3 kg",3000,3.99,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/batatas-cebolas-e-alhos/batata-para-cozer-e-assar-embalada-os-nossos-frescos-454634.html","",0],
+["brocolos","Brócolos congelados","Freshona Brócolos Congelados","750 g",750,"g",1.49,"Brócolos Congelados Pingo Doce","400 g",400,0.94,"https://www.pingodoce.pt/home/produtos/congelados/frutas-e-vegetais/vegetais-congelados/brocolos-congelados-pingo-doce-321375.html","",0],
+["espinafres","Espinafres frescos","Espinafres Frescos","200 g",200,"g",1.29,"Espinafres Embalados Pingo Doce","170 g",170,1.29,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/saladas-e-legumes-preparados/espinafres-embalados-pingo-doce-906394.html","",0],
+["salada","Salada camponesa","Mistura de Saladas","200 g",200,"g",1.19,"Salada Camponesa Embalada Pingo Doce","250 g",250,1.39,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/saladas-e-legumes-preparados/salada-camponesa-embalada-pingo-doce-906397.html","",0],
+["tomate","Tomate","Tomate (kg)","1 kg",1000,"g",1.79,"Tomate Alongado Nossa Fruta e Legumes","a peso · 2,19 €/kg",1000,2.19,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/tomates-pepinos-e-pimentos/tomate-alongado--57%2F67-nossa-fruta-e-legumes-46397.html","",1],
+["pepino","Pepino","Pepino","1 un",1,"un",0.69,"Pepino Nossa Fruta e Legumes","1 un ≈300 g · 1,89 €/kg",1,0.57,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/tomates-pepinos-e-pimentos/pepino-nossa-fruta-e-legumes-42854.html","preço por unidade calculado do peso de referência",0],
+["cenoura","Cenoura","Cenoura (kg)","1 kg",1000,"g",0.89,"Cenoura Nossa Fruta e Legumes","a peso · 1,09 €/kg",1000,1.09,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/cenouras-couves-e-brocolos/cenoura-nossa-fruta-e-legumes-638809.html","",1],
+["azeite","Azeite","Primadonna Azeite","750 ml",750,"ml",5.99,"Azeite Virgem Extra As Nossas Planícies Pingo Doce","750 ml",750,3.65,"https://www.pingodoce.pt/home/produtos/mercearia/azeite-oleo-e-vinagre/azeite/azeite-virgem-extra-as-nossas-planicies-pingo-doce-654603.html","",0],
+["amendoim","Manteiga de amendoim","Manteiga de Amendoim","350 g",350,"g",2.49,"Manteiga de Amendoim Cremosa Go Active","750 g",750,2.99,"https://www.pingodoce.pt/home/produtos/mercearia/compotas-mel-e-cremes-de-barrar/cremes-de-barrar/manteiga-de-amendoim-cremosa-go-active-935304.html","",0],
+["nozes","Miolo de noz","Alesto Miolo de Noz","200 g",200,"g",2.99,"Miolo de Noz Pingo Doce","200 g",200,2.29,"https://www.pingodoce.pt/home/produtos/mercearia/batatas-fritas-snacks-e-frutos-secos/frutos-secos-e-desidratados/miolo-de-noz-pingo-doce-1016462.html","",0],
+["fiambre","Fiambre de peito de peru","Fiambre de Peru Fatiado","200 g",200,"g",1.99,"Fiambre Peito de Peru Pingo Doce","150 g",150,null,"https://www.pingodoce.pt/home/produtos/charcutaria-e-queijos/charcutaria/fiambre-mortadela-e-chouricao/fiambre-peito-de-peru-pingo-doce-991955.html","",0],
+["mozzarella","Mozzarella light ralada","Lovilio Mozzarella Light","125 g",125,"g",0.99,"Queijo Mozzarella Light Ralado Mr. Cheese","150 g",150,1.39,"https://www.pingodoce.pt/home/produtos/charcutaria-e-queijos/queijos/queijo-ralado/queijo-mozzarella-light-ralado-mr.-cheese-1004871.html","promoção até 27/12 (antes 1,49 €)",0],
+["wrap","Tortilhas integrais (wraps)","Wraps Integrais","6 un",6,"un",1.49,"Tortilhas de Trigo Integrais Pingo Doce","8 un (320 g)",8,null,"https://www.pingodoce.pt/home/produtos/mercearia/pao-e-bolos-embalados/pao-de-hamburguer-hot-dog-e-wraps/tortilhas-de-trigo-integrais-pingo-doce-1014872.html","",0],
+["milho","Milho doce","Freshona Milho Doce","300 g",300,"g",0.79,"Milho Doce Lata Pingo Doce","lata 300 g (285 g escorridos)",285,0.99,"https://www.pingodoce.pt/home/produtos/mercearia/conservas/cogumelos-e-outros-vegetais/milho-doce-lata-pingo-doce-678375.html","",0],
+["feijao","Feijão preto cozido","Freshona Feijão Preto Cozido","400 g",400,"g",0.75,"Feijão Preto em Lata Pingo Doce","lata 820 g (520 g escorridos)",520,1.15,"https://www.pingodoce.pt/home/produtos/mercearia/conservas/feijao-grao-e-outros/feijao-preto-em-lata-pingo-doce-760273.html","",0],
+["abacate","Abacate","Abacate","1 un (≈150 g)",150,"g",1.19,"Abacate Hass Nossa Fruta e Legumes","a peso · 4,59 €/kg (un. ≈230 g)",1000,4.59,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/frutas/fruta-da-epoca/abacate-hass-nossa-fruta-e-legumes-394616.html","",1],
+["maca","Maçã gala","Maçã (kg)","1 kg",1000,"g",1.99,"Maçã Gala Embalada Nossa Fruta e Legumes","1,5 kg",1500,2.49,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/frutas/fruta-da-epoca/maca-gala-embalada-nossa-fruta-e-legumes-952933.html","",0],
+["cogumelos","Cogumelos frescos","Cogumelos Frescos","250 g",250,"g",1.29,"Cogumelos Brancos Inteiros Embalados Pingo Doce","300 g",300,1.49,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/cogumelos/cogumelos-brancos-inteiros-embalados-pingo-doce-882932.html","",0],
+["curgete","Curgete","Curgete (kg)","1 kg",1000,"g",1.49,"Curgete Nossa Fruta e Legumes","a peso · 1,89 €/kg",1000,1.89,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/outros-vegetais/curgete-nossa-fruta-e-legumes-42855.html","",1],
+["pimento","Pimento verde","Pimento (kg)","1 kg",1000,"g",2.49,"Pimento Verde Nossa Fruta e Legumes","a peso · 2,89 €/kg",1000,2.89,"https://www.pingodoce.pt/home/produtos/frutas-e-vegetais/vegetais/tomates-pepinos-e-pimentos/pimento-verde-nossa-fruta-e-legumes-54900.html","",1],
+["hummus","Húmus","Húmus","200 g",200,"g",1.49,"Hummus Pingo Doce","200 g",200,1.49,"https://www.pingodoce.pt/home/produtos/charcutaria-e-queijos/charcutaria/salmao-fumado-e-especialidades/hummus-pingo-doce-980996.html","",0]
+];
+/* Lidl: preços reais do folheto «Promoções Semanais» 21–27/12/2026
+   (lidl.pt), verificados a 22/12/2026. Tudo o resto: preço por confirmar. */
+var LIDL_REAL = {
+  ovos:   { name:"Ovos M/L Galinhas Criadas no Solo", pack:"24 un", packQty:24, price:4.75,
+            url:"https://www.lidl.pt/l/pt/folhetos/promocoes-semanais-a-partir-de-21-12/view/overview/page/20?lf=HHZ",
+            note:"promoção do folheto 21–27/12/2026 (−25%), stock limitado" },
+  picada: { name:"Preparado de Carne Picada de Bovino", pack:"1 kg", packQty:1000, price:9.99,
+            url:"https://www.lidl.pt/l/pt/folhetos/promocoes-semanais-a-partir-de-21-12/view/overview/page/8?lf=HHZ",
+            note:"preço Lidl Plus · promoção do folheto 21–27/12/2026 (antes 11,69 €) · preparado de carne picada" },
+  batata: { name:"Batata Especial para Cozer", pack:"2 kg", packQty:2000, price:2.49,
+            url:"https://www.lidl.pt/l/pt/folhetos/promocoes-semanais-a-partir-de-21-12/view/overview/page/2?lf=HHZ",
+            note:"promoção do folheto 21–27/12/2026 (antes 3,29 €)" },
+  tomate: { name:"Tomate", pack:"1 kg", packQty:1000, price:1.79,
+            url:"https://www.lidl.pt/l/pt/folhetos/promocoes-semanais-a-partir-de-21-12/view/overview/page/2?lf=HHZ",
+            note:"promoção do folheto 21–27/12/2026 (antes 2,29 €)" },
+  cenoura:{ name:"Cenoura Nacional", pack:"1 kg", packQty:1000, price:0.79,
+            url:"https://www.lidl.pt/l/pt/folhetos/promocoes-semanais-a-partir-de-21-12/view/overview/page/2?lf=HHZ",
+            note:"preço Lidl Plus · promoção do folheto 21–27/12/2026 (antes 1,09 €)" },
+  azeite: { name:"Oliveira da Serra Azeite Virgem Extra Clássico", pack:"750 ml", packQty:750, price:5.49,
+            url:"https://www.lidl.pt/l/pt/folhetos/promocoes-semanais-a-partir-de-21-12/view/overview/page/22?lf=HHZ",
+            note:"promoção do folheto 21–27/12/2026 (PVPR 10,89 €), stock limitado" },
+  nozes:  { name:"Alesto Metades de Noz", pack:"200 g", packQty:200, price:2.05,
+            url:"https://www.lidl.pt/l/pt/folhetos/promocoes-semanais-a-partir-de-21-12/view/overview/page/20?lf=HHZ",
+            note:"promoção do folheto 21–27/12/2026 (antes 2,29 €)" }
+};
+
+/* Continente: produtos e preços reais da loja online (continente.pt),
+   verificados a 22/12/2026 — 41/41 ingredientes com preço confirmado.
+   byWeight: vende-se a peso; price é o preço por kg e o total no caixa
+   é o custo do peso usado. Promoções com validade indicada na nota. */
+var CONTINENTE = {
+  iogurte:  { name:"Iogurte Grego Mythos Ligeiro Natural Continente Equilíbrio", pack:"1 kg", packQty:1000, price:2.25, url:"https://www.continente.pt/produto/iogurte-grego-mythos-ligeiro-natural-continente-equilibrio-7403702.html", note:"" },
+  quark:    { name:"Iogurte Skyr Natural Continente Equilíbrio", pack:"400 g", packQty:400, price:2.09, url:"https://www.continente.pt/produto/iogurte-skyr-natural-continente-equilibrio-7636307.html", note:"" },
+  aveia:    { name:"Flocos Aveia Finos Integral Pack Poupança Continente Equilíbrio", pack:"1 kg", packQty:1000, price:1.59, url:"https://www.continente.pt/produto/flocos-aveia-finos-integral-pack-poupanca-continente-equilibrio-7246729.html", note:"" },
+  frutos:   { name:"Frutos Vermelhos Continente", pack:"650 g", packQty:650, price:3.99, url:"https://www.continente.pt/produto/frutos-vermelhos-continente-8500254.html", note:"congelados" },
+  banana:   { name:"Banana Continente", pack:"a peso · 1,19 €/kg", packQty:1000, price:1.19, url:"https://www.continente.pt/produto/banana-continente-2597619.html", note:"quantidade mínima online 600 g", byWeight:1 },
+  ovos:     { name:"Ovos de Solo Classe M Continente", pack:"12 un", packQty:12, price:2.99, url:"https://www.continente.pt/produto/ovos-de-solo-classe-m-continente-7284496.html", note:"" },
+  pao:      { name:"Pão de Forma 12 Cereais e Sementes Continente", pack:"600 g", packQty:600, price:1.29, url:"https://www.continente.pt/produto/pao-de-forma-12-cereais-e-sementes-continente-7157937.html", note:"" },
+  leite:    { name:"Leite UHT Magro Continente", pack:"6 × 1 L", packQty:6000, price:5.10, url:"https://www.continente.pt/produto/leite-uht-magro-continente-8504297.html", note:"pack de 6 litros (0,85 €/L)" },
+  frango:   { name:"Peito de Frango Continente", pack:"emb. ≈1,2 kg · 6,49 €/kg", packQty:1000, price:6.49, url:"https://www.continente.pt/produto/peito-de-frango-continente-7069674.html", note:"peso da embalagem aproximado (≈7,79 €/un)", byWeight:1 },
+  peru:     { name:"Bifes de Peru Continente", pack:"emb. ≈800 g · 8,99 €/kg", packQty:1000, price:8.99, url:"https://www.continente.pt/produto/bifes-de-peru-continente-4460224.html", note:"peso da embalagem aproximado (≈7,19 €/un)", byWeight:1 },
+  picada:   { name:"Preparado de Carne Picada de Bovino Continente", pack:"465 g", packQty:465, price:5.99, url:"https://www.continente.pt/produto/preparado-de-carne-picada-de-bovino-continente-8442972.html", note:"preparado de carne picada" },
+  atum:     { name:"Atum Posta ao Natural Continente Equilíbrio", pack:"120 g (85 g escorridos)", packQty:85, price:0.94, url:"https://www.continente.pt/produto/atum-posta-ao-natural-continente-equilibrio-7241155.html", note:"" },
+  salmao:   { name:"Lombo de Salmão Fresco Continente", pack:"2 × 125 g", packQty:250, price:5.29, url:"https://www.continente.pt/produto/lombo-de-salmao-fresco-continente-8299056.html", note:"promoção válida de 22 a 28/12/2026 (antes 5,59 €) · assinalado indisponível na loja online a 22/12/2026; disponibilidade varia por loja" },
+  pescada:  { name:"Filetes de Pescada do Cabo Ultracongelada Continente", pack:"400 g", packQty:400, price:3.99, url:"https://www.continente.pt/produto/filetes-de-pescada-do-cabo-ultracongelada-continente-4970019.html", note:"" },
+  grao:     { name:"Grão de Bico Cozido sem Glúten Continente", pack:"540 g (400 g escorridos)", packQty:400, price:0.89, url:"https://www.continente.pt/produto/grao-de-bico-cozido-sem-gluten-continente-7466560.html", note:"" },
+  lentilhas:{ name:"Lentilhas Verdes Secas Cimarrom", pack:"500 g", packQty:500, price:1.84, url:"https://www.continente.pt/produto/lentilhas-verdes-secas-cimarrom-6902533.html", note:"" },
+  tofu:     { name:"Tofu Biológico Cozinha Continente Equilíbrio", pack:"400 g", packQty:400, price:1.99, url:"https://www.continente.pt/produto/tofu-biologico-cozinha-continente-equilibrio-7103466.html", note:"" },
+  arroz:    { name:"Arroz Basmati Continente", pack:"1 kg", packQty:1000, price:1.89, url:"https://www.continente.pt/produto/arroz-basmati-continente-4949515.html", note:"" },
+  massa:    { name:"Massa Esparguete Integral Continente Bio", pack:"500 g", packQty:500, price:1.09, url:"https://www.continente.pt/produto/massa-esparguete-integral-continente-bio-6831241.html", note:"" },
+  batatadoce:{ name:"Batata Doce Sem Resíduos de Pesticidas Continente", pack:"1 kg", packQty:1000, price:2.29, url:"https://www.continente.pt/produto/batata-doce-sem-residuos-de-pesticidas-continente-5426762.html", note:"" },
+  batata:   { name:"Batata Especial Cozer Continente", pack:"3 kg", packQty:3000, price:4.49, url:"https://www.continente.pt/produto/batata-especial-cozer-continente-5464229.html", note:"promoção válida de 14/12/2026 a 01/01/2027 (antes 4,99 €)" },
+  brocolos: { name:"Brócolos Continente", pack:"900 g", packQty:900, price:1.89, url:"https://www.continente.pt/produto/brocolos-continente-8496429.html", note:"congelados" },
+  espinafres:{ name:"Espinafre Baby Leaf Continente", pack:"170 g", packQty:170, price:1.35, url:"https://www.continente.pt/produto/espinafre-baby-leaf-continente-7171318.html", note:"" },
+  salada:   { name:"Salada Camponesa Continente", pack:"250 g", packQty:250, price:1.49, url:"https://www.continente.pt/produto/salada-camponesa-continente-4513221.html", note:"" },
+  tomate:   { name:"Tomate Redondo Continente", pack:"a peso · 2,25 €/kg", packQty:1000, price:2.25, url:"https://www.continente.pt/produto/tomate-redondo-continente-2076841.html", note:"promoção válida de 15 a 25/12/2026 (antes 2,79 €/kg)", byWeight:1 },
+  pepino:   { name:"Pepino Continente", pack:"1 un ≈370 g · 1,99 €/kg", packQty:1, price:0.74, url:"https://www.continente.pt/produto/pepino-continente-2076815.html", note:"preço por unidade calculado do peso de referência" },
+  cenoura:  { name:"Cenoura Continente", pack:"a peso · 0,89 €/kg", packQty:1000, price:0.89, url:"https://www.continente.pt/produto/cenoura-continente-5063155.html", note:"promoção válida de 15 a 25/12/2026 · quantidade mínima online 600 g", byWeight:1 },
+  azeite:   { name:"Azeite Virgem Extra Continente", pack:"75 cl", packQty:750, price:3.65, url:"https://www.continente.pt/produto/azeite-virgem-extra-continente-7108347.html", note:"promoção válida de 18/11 a 28/12/2026 (antes 4,69 €)" },
+  amendoim: { name:"Manteiga de Amendoim Cremosa Continente Equilíbrio", pack:"500 g", packQty:500, price:2.49, url:"https://www.continente.pt/produto/manteiga-de-amendoim-cremosa-continente-equilibrio-8167238.html", note:"" },
+  nozes:    { name:"Miolo de Nozes Metades Continente", pack:"200 g", packQty:200, price:2.15, url:"https://www.continente.pt/produto/miolo-de-nozes-metades-continente-8117153.html", note:"" },
+  fiambre:  { name:"Fiambre de Peito de Peru Fatiado Continente", pack:"150 g", packQty:150, price:1.99, url:"https://www.continente.pt/produto/fiambre-de-peito-de-peru-fatiado-continente-7308018.html", note:"" },
+  mozzarella:{ name:"Queijo Mozzarella Ralado para Pizza -30% Gordura Continente Equilíbrio", pack:"150 g", packQty:150, price:1.49, url:"https://www.continente.pt/produto/queijo-mozzarella-ralado-para-pizza--30--gordura-continente-equilibrio-7739428.html", note:"mozzarella light ralada" },
+  wrap:     { name:"Tortilhas de Trigo Integral Continente", pack:"320 g (8 un)", packQty:8, price:1.39, url:"https://www.continente.pt/produto/tortilhas-de-trigo-integral-continente-7730878.html", note:"" },
+  milho:    { name:"Milho Doce em Lata sem Glúten Continente", pack:"lata 300 g (285 g escorridos)", packQty:285, price:1.15, url:"https://www.continente.pt/produto/milho-doce-em-lata-sem-gluten-continente-6445104.html", note:"" },
+  feijao:   { name:"Feijão Preto Cozido Continente", pack:"820 g (520 g escorridos)", packQty:520, price:1.09, url:"https://www.continente.pt/produto/feijao-preto-cozido-continente-2859762.html", note:"" },
+  abacate:  { name:"Abacate Hass Continente", pack:"500 g", packQty:500, price:1.99, url:"https://www.continente.pt/produto/abacate-hass-continente-7279831.html", note:"" },
+  maca:     { name:"Maçã Gala Sem Resíduos de Pesticidas Continente", pack:"1 kg", packQty:1000, price:1.89, url:"https://www.continente.pt/produto/maca-gala-sem-residuos-de-pesticidas-continente-7683300.html", note:"" },
+  cogumelos:{ name:"Cogumelo Branco Fresco Continente", pack:"300 g", packQty:300, price:1.34, url:"https://www.continente.pt/produto/cogumelo-branco-fresco-continente-6921740.html", note:"promoção válida de 15 a 25/12/2026 (antes 1,49 €)" },
+  curgete:  { name:"Curgete Verde Continente", pack:"a peso · 1,59 €/kg", packQty:1000, price:1.59, url:"https://www.continente.pt/produto/curgete-verde-continente-2076759.html", note:"promoção válida de 15 a 25/12/2026 (antes 1,99 €/kg)", byWeight:1 },
+  pimento:  { name:"Pimento Verde Continente", pack:"a peso · 3,49 €/kg", packQty:1000, price:3.49, url:"https://www.continente.pt/produto/pimento-verde-continente-2076823.html", note:"", byWeight:1 },
+  hummus:   { name:"Húmus Clássico Cozinha Continente", pack:"180 g", packQty:180, price:1.59, url:"https://www.continente.pt/produto/humus-classico-cozinha-continente-7156651.html", note:"" }
+};
+var BASE = {};
+BASES.forEach(function(b){
+  var lr = LIDL_REAL[b[0]], ct = CONTINENTE[b[0]];
+  BASE[b[0]] = { id:b[0], label:b[1], unit:b[5],
+    lidl: lr ? { store:"Lidl", name:lr.name, pack:lr.pack, packQty:lr.packQty,
+                 price:lr.price, url:lr.url, note:lr.note }
+             : { store:"Lidl", name:b[1], pack:"", packQty:b[4], price:null,
+                 url:"", note:"sem preço confirmado no folheto em vigor" },
+    pingo:{ store:"Pingo Doce", name:b[7], pack:b[8], packQty:b[9], price:b[10],
+            url:b[11], note:b[12], byWeight:!!b[13] },
+    continente: ct ? { store:"Continente", name:ct.name, pack:ct.pack, packQty:ct.packQty,
+                 price:ct.price, url:ct.url, note:ct.note, byWeight:!!ct.byWeight }
+             : { store:"Continente", name:b[1], pack:"", packQty:b[4], price:null,
+                 url:"", note:"sem preço confirmado na loja online" } };
+});
+
+/* Refeições: tipo, título, descrição, minutos, kcal, proteína, hidratos,
+   gordura, fibra, etiquetas, ingredientes [base, quantidade] */
+var MEALS = [
+["pa","Iogurte grego com aveia e frutos silvestres","Camadas de iogurte, aveia e frutos — faz-se na véspera e fica pronto a pegar.",5,380,28,45,8,7,["lactose"],[["iogurte",200],["aveia",40],["frutos",100],["nozes",10]]],
+["pa","Ovos mexidos com pão de cereais e tomate","Ovos mexidos cremosos com espinafres, em torrada de cereais.",10,420,26,38,17,6,["gluten"],[["ovos",3],["pao",80],["tomate",100],["espinafres",50]]],
+["pa","Papas de aveia proteicas com banana","Aveia cozida em leite, com skyr e manteiga de amendoim.",8,450,30,62,10,9,["lactose"],[["aveia",60],["leite",250],["quark",100],["banana",100],["amendoim",15]]],
+["pa","Wrap de ovos, fiambre de peru e espinafres","Wrap quente com ovo mexido, fiambre de peru e mozzarella light.",12,440,32,40,16,5,["gluten","lactose"],[["wrap",1],["ovos",2],["fiambre",60],["espinafres",40],["mozzarella",60]]],
+["pa","Skyr com maçã e nozes","Fresco, crocante e com muita proteína para começar o dia.",5,340,30,32,11,5,["lactose"],[["quark",250],["maca",150],["nozes",20],["aveia",20]]],
+["pa","Omelete de cogumelos e abacate","Omelete alta com cogumelos salteados e abacate com tomate.",12,400,28,14,26,7,[],[["ovos",3],["cogumelos",100],["abacate",70],["tomate",100],["espinafres",50]]],
+
+["almoco","Frango grelhado, arroz basmati e brócolos","O clássico de marmita: frango temperado, arroz solto e brócolos no vapor.",25,620,52,68,14,8,["carne"],[["frango",180],["arroz",80],["brocolos",200],["azeite",5]]],
+["almoco","Salada de atum, grão e salada crocante","Atum ao natural com grão, tomate, pepino e um fio de azeite.",10,560,42,48,20,12,["peixe"],[["atum",120],["grao",150],["salada",100],["tomate",150],["pepino",0.5],["azeite",10]]],
+["almoco","Massa integral com peru e legumes","Esparguete integral com tiras de peru, curgete e tomate.",20,640,48,78,16,10,["gluten","carne"],[["massa",90],["peru",150],["curgete",150],["tomate",150],["azeite",5]]],
+["almoco","Bowl de tofu, batata-doce e espinafres","Tofu dourado na frigideira, batata-doce assada e grão crocante.",25,580,30,70,20,13,[],[["tofu",200],["batatadoce",250],["espinafres",80],["grao",100],["azeite",5]]],
+["almoco","Carne picada de vitelão com batata e cenoura","Picada estufada com cenoura, batata cozida e salada ao lado.",30,660,46,62,24,9,["carne"],[["picada",170],["batata",300],["cenoura",150],["salada",80],["azeite",5]]],
+["almoco","Wraps de frango, húmus e salada","Dois wraps com frango grelhado, húmus e salada fresca.",12,590,44,58,19,9,["gluten","carne"],[["wrap",2],["frango",140],["hummus",60],["salada",80],["tomate",100]]],
+["almoco","Lentilhas estufadas com arroz e cenoura","Lentilhas bem temperadas sobre arroz, com espinafres no fim.",30,600,28,92,12,18,[],[["lentilhas",90],["arroz",70],["cenoura",150],["espinafres",60],["azeite",10]]],
+
+["lanche","Skyr com frutos silvestres","O lanche mais proteico da lista, pronto em três minutos.",3,210,24,20,2,4,["lactose"],[["quark",200],["frutos",80]]],
+["lanche","Maçã com manteiga de amendoim","Fatias de maçã para mergulhar na manteiga de amendoim.",3,240,7,28,12,6,[],[["maca",180],["amendoim",25]]],
+["lanche","Ovos cozidos, cenoura e húmus","Dois ovos cozidos com palitos de cenoura e húmus.",8,230,13,18,12,6,[],[["ovos",2],["cenoura",120],["hummus",50]]],
+["lanche","Batido de leite, banana e aveia","Tudo na liquidificadora: cremoso e saciante.",5,280,16,44,6,6,["lactose"],[["leite",300],["banana",100],["aveia",30]]],
+["lanche","Torrada de cereais com fiambre de peru","Torrada com fiambre de peru e rodelas de tomate.",5,250,18,30,6,5,["gluten","carne"],[["pao",60],["fiambre",60],["tomate",80]]],
+["lanche","Iogurte grego com nozes","Simples e direto: iogurte grego ligeiro com nozes picadas.",3,260,20,14,14,3,["lactose"],[["iogurte",200],["nozes",20]]],
+
+["jantar","Salmão com batata-doce e espinafres","Filete de salmão na frigideira, batata-doce assada e espinafres salteados.",25,620,42,52,26,9,["peixe"],[["salmao",160],["batatadoce",250],["espinafres",100],["azeite",5]]],
+["jantar","Pescada no forno com batata e brócolos","Tudo num tabuleiro: pescada, batata em cubos e brócolos.",30,540,44,58,12,9,["peixe"],[["pescada",200],["batata",280],["brocolos",200],["azeite",10]]],
+["jantar","Peru salteado com massa integral e curgete","Tiras de peru salteadas com curgete sobre massa integral.",20,610,50,70,15,9,["gluten","carne"],[["peru",170],["massa",85],["curgete",180],["tomate",100],["azeite",5]]],
+["jantar","Frango com arroz, pimento e milho","Frango salteado com pimento e milho, servido com arroz basmati.",25,630,50,72,15,8,["carne"],[["frango",180],["arroz",80],["pimento",120],["milho",80],["azeite",5]]],
+["jantar","Chili de feijão preto e lentilhas","Chili vegetariano bem apurado, com arroz para acompanhar.",30,590,27,88,13,20,[],[["feijao",200],["lentilhas",60],["tomate",200],["arroz",60],["azeite",5]]],
+["jantar","Omelete de atum e salada grande","Omelete fofa de atum com salada, tomate e pepino.",12,520,42,18,30,6,["peixe"],[["ovos",3],["atum",120],["salada",120],["tomate",150],["pepino",0.5]]],
+["jantar","Tofu salteado com brócolos e arroz","Tofu bem dourado com brócolos, cenoura e arroz basmati.",20,580,32,66,20,11,[],[["tofu",220],["brocolos",200],["arroz",75],["cenoura",100],["azeite",10]]],
+["jantar","Salada de frango, abacate e milho","Frango grelhado fatiado sobre salada com abacate e milho doce.",15,560,46,34,24,10,["carne"],[["frango",160],["abacate",80],["milho",100],["salada",120],["tomate",120]]]
+].map(function(m,i){
+  return { id:i, type:m[0], title:m[1], desc:m[2], time:m[3], kcal:m[4], p:m[5],
+           c:m[6], f:m[7], fib:m[8], tags:m[9], ings:m[10] };
+});
+
+var TYPE_LABEL = { pa:"Pequeno-almoço", almoco:"Almoço", lanche:"Lanche", jantar:"Jantar" };
+var TYPE_WEIGHT = { pa:1.0, almoco:1.4, lanche:0.5, jantar:1.15 };
+var SEQUENCES = {
+  3:["pa","almoco","jantar"],
+  4:["pa","almoco","lanche","jantar"],
+  5:["pa","lanche","almoco","lanche","jantar"]
+};
+
+/* ================= Estado ================= */
+var state = {
+  meals:14, perDay:4, kcal:1600, protein:120, budget:55,
+  store:"pingo", priority:"equilibrado", maxTime:25,
+  exclude:{}, seed:7, plan:[]
+};
+
+function $(id){ return document.getElementById(id); }
+function eur(v){ return v.toFixed(2).replace(".",",") + " €"; }
+function num(v){ return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+function rand(){ state.seed = (state.seed*1103515245 + 12345) % 2147483648; return state.seed/2147483648; }
+
+function productFor(baseId){
+  var b = BASE[baseId];
+  if (state.store === "lidl") return b.lidl;
+  if (state.store === "pingo") return b.pingo;
+  if (state.store === "continente") return b.continente;
+  /* «Comparar todas»: menor preço unitário entre as lojas com preço
+     confirmado; se só uma tiver preço, usa essa; se nenhuma, fica
+     «preço por confirmar». */
+  var options = [b.pingo, b.continente, b.lidl].filter(function(p){ return p.price !== null; });
+  if (!options.length) return b.pingo;
+  options.sort(function(x,y){ return (x.price/x.packQty) - (y.price/y.packQty); });
+  return options[0];
+}
+function storeClass(store){
+  return store === "Lidl" ? "st-lidl" : store === "Continente" ? "st-cont" : "st-pingo";
+}
+function storeDot(store){
+  return store === "Lidl" ? "dot-lidl" : store === "Continente" ? "dot-cont" : "dot-pingo";
+}
+function unitPrice(prod, unit){
+  if (prod.price === null || prod.byWeight) return "";
+  if (unit === "g")  return eur(prod.price/prod.packQty*1000) + "/kg";
+  if (unit === "ml") return eur(prod.price/prod.packQty*1000) + "/L";
+  return eur(prod.price/prod.packQty) + "/un";
+}
+function mealCost(meal, scale){
+  var total = 0;
+  meal.ings.forEach(function(ing){
+    var prod = productFor(ing[0]);
+    if (prod.price !== null) total += prod.price * (ing[1]*scale) / prod.packQty;
+  });
+  return total;
+}
+function mealMissing(meal){
+  return meal.ings.some(function(ing){ return productFor(ing[0]).price === null; });
+}
+function eligible(meal){
+  if (meal.time > state.maxTime) return false;
+  for (var i=0;i<meal.tags.length;i++) if (state.exclude[meal.tags[i]]) return false;
+  return true;
+}
+
+/* Escolhe a melhor refeição para um lugar do plano.
+   A porção é ajustada (×0,75 a ×1,35) para aproximar as calorias do lugar. */
+function pick(type, targetKcal, targetProtein, usedCounts, avoidId){
+  var best = null, bestScore = Infinity;
+  MEALS.forEach(function(meal){
+    if (meal.type !== type || !eligible(meal)) return;
+    if (avoidId !== null && meal.id === avoidId) return;
+    var scale = Math.max(0.75, Math.min(1.35, targetKcal / meal.kcal));
+    var kcal = meal.kcal*scale, prot = meal.p*scale, cost = mealCost(meal, scale);
+    var score = Math.abs(kcal-targetKcal)/targetKcal * 1.2
+              + Math.abs(prot-targetProtein)/Math.max(targetProtein,1) * 0.9
+              + (usedCounts[meal.id]||0) * 0.55
+              + rand() * 0.16;
+    if (state.priority === "barato")   score += cost * 0.55;
+    if (state.priority === "proteina") score -= (prot/Math.max(kcal,1)) * 2.4;
+    if (state.priority === "leve")     score += (kcal/targetKcal) * 0.5 - (prot/Math.max(kcal,1));
+    if (score < bestScore){ bestScore = score; best = { meal:meal, scale:scale }; }
+  });
+  return best;
+}
+
+function buildPlan(){
+  var seq = SEQUENCES[state.perDay];
+  var weightSum = seq.reduce(function(s,t){ return s + TYPE_WEIGHT[t]; }, 0);
+  var used = {};
+  state.plan = [];
+  for (var i=0;i<state.meals;i++){
+    var type = seq[i % seq.length];
+    var share = TYPE_WEIGHT[type] / weightSum;
+    var slot = pick(type, state.kcal*share, state.protein*share, used, null);
+    if (!slot){ state.plan = []; return; }
+    used[slot.meal.id] = (used[slot.meal.id]||0) + 1;
+    state.plan.push({ type:type, meal:slot.meal, scale:slot.scale,
+                      targetKcal:state.kcal*share, targetProtein:state.protein*share });
+  }
+}
+
+function totals(){
+  var t = { kcal:0, p:0, c:0, f:0, fib:0, cost:0 };
+  state.plan.forEach(function(slot){
+    t.kcal += slot.meal.kcal*slot.scale;
+    t.p += slot.meal.p*slot.scale;
+    t.c += slot.meal.c*slot.scale;
+    t.f += slot.meal.f*slot.scale;
+    t.fib += slot.meal.fib*slot.scale;
+    t.cost += mealCost(slot.meal, slot.scale);
+  });
+  return t;
+}
+
+function shoppingList(){
+  var byProduct = {};
+  state.plan.forEach(function(slot){
+    slot.meal.ings.forEach(function(ing){
+      var prod = productFor(ing[0]);
+      var key = prod.store + "|" + prod.name;
+      if (!byProduct[key]) byProduct[key] = { prod:prod, base:BASE[ing[0]], qty:0 };
+      byProduct[key].qty += ing[1]*slot.scale;
+    });
+  });
+  var items = Object.keys(byProduct).map(function(k){
+    var it = byProduct[k];
+    if (it.prod.byWeight){
+      it.packs = null; /* compra-se o peso usado */
+      it.total = it.prod.price * it.qty / it.prod.packQty;
+      it.leftover = 0;
+    } else {
+      it.packs = Math.max(1, Math.ceil(it.qty / it.prod.packQty - 0.0001));
+      it.total = it.prod.price === null ? null : it.packs * it.prod.price;
+      it.leftover = it.packs*it.prod.packQty - it.qty;
+    }
+    return it;
+  });
+  items.sort(function(a,b){
+    if (a.prod.store !== b.prod.store) return a.prod.store < b.prod.store ? -1 : 1;
+    return a.prod.name < b.prod.name ? -1 : 1;
+  });
+  return items;
+}
+</script>
+
+<script>
+/* ================= Render ================= */
+function fmtQty(qty, unit){
+  if (unit === "un"){
+    var v = Math.round(qty*2)/2;
+    return (v % 1 === 0 ? String(v) : String(v).replace(".",",")) + (v === 1 ? " un" : " un");
+  }
+  var r = qty < 20 ? Math.round(qty) : Math.round(qty/5)*5;
+  return r + " " + unit;
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+var CLOCK = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+var SWAP = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg>';
+
+function render(){
+  var days = state.meals / state.perDay;
+  var t = totals();
+  var items = shoppingList();
+  var checkout = items.reduce(function(s,it){ return s + (it.total || 0); }, 0);
+  var missingCount = items.filter(function(it){ return it.total === null; }).length;
+  var kcalDay = state.plan.length ? t.kcal/days : 0;
+  var protDay = state.plan.length ? t.p/days : 0;
+
+  /* Controlos */
+  $("meals-val").textContent = state.meals + " refeições";
+  $("meals-hint").textContent = "≈ " + (days % 1 === 0 ? days : days.toFixed(1).replace(".",",")) +
+    (days === 1 ? " dia" : " dias") + " de comida, a " + state.perDay + " refeições por dia.";
+  $("kcal-val").textContent = num(state.kcal) + " kcal";
+  $("protein-val").textContent = state.protein + " g";
+  $("budget-val").textContent = eur(state.budget);
+  $("budget-hint").textContent = "Cerca de " + eur(state.budget/state.meals) + " por refeição, no custo do que se come.";
+
+  /* Resumo */
+  $("summary-title").textContent = "Plano de " + state.meals + " refeições";
+  $("summary-line").textContent = "Média por dia face ao objetivo de " + num(state.kcal) +
+    " kcal e " + state.protein + " g de proteína · orçamento de " + eur(state.budget) + ".";
+  $("st-kcal").innerHTML = num(kcalDay) + ' <small>kcal</small>';
+  $("st-kcal-lbl").textContent = "kcal / dia (objetivo " + num(state.kcal) + ")";
+  $("st-protein").innerHTML = num(protDay) + ' <small>g</small>';
+  $("st-protein-lbl").textContent = "proteína / dia (objetivo " + state.protein + " g)";
+  $("st-cost").textContent = (missingCount ? "≥ " : "") + eur(t.cost);
+  $("st-cost-lbl").textContent = "custo do que se come (" + eur(state.plan.length ? t.cost/state.meals : 0) + "/refeição)";
+  $("st-checkout").textContent = (missingCount ? "≥ " : "") + eur(checkout);
+
+  function bar(id, ratio){
+    var el = $(id);
+    el.style.width = Math.min(100, ratio*100) + "%";
+    el.className = ratio > 1.08 ? "over" : "";
+  }
+  bar("bar-kcal", kcalDay/state.kcal);
+  bar("bar-protein", protDay/state.protein);
+  bar("bar-cost", t.cost/state.budget);
+  bar("bar-checkout", checkout/state.budget);
+
+  /* Ações de correção */
+  var actions = "";
+  if (state.plan.length && checkout > state.budget){
+    actions += '<span class="budget-note">No caixa fica ' + eur(checkout - state.budget) +
+      ' acima do orçamento (embalagens inteiras; o que sobra serve para a semana seguinte).</span>';
+    if (state.priority !== "barato")
+      actions += '<button type="button" class="fix-btn" data-fix="barato">Tornar mais barato</button>';
+  }
+  if (state.plan.length && protDay < state.protein*0.92 && state.priority !== "proteina")
+    actions += '<button type="button" class="fix-btn" data-fix="proteina">Proteína abaixo do objetivo — reforçar</button>';
+  if (state.plan.length && missingCount)
+    actions += '<span class="budget-note">' + missingCount + (missingCount === 1 ? ' produto com preço por confirmar não entra' : ' produtos com preço por confirmar não entram') + ' nos totais.</span>';
+  $("summary-actions").innerHTML = actions;
+
+  /* Refeições por dia */
+  var planEl = $("plan");
+  if (!state.plan.length){
+    planEl.innerHTML = '<div class="empty"><h3>Não há refeições com estes filtros</h3>' +
+      '<p>Experimenta dar mais tempo para cozinhar ou retirar alguma exclusão.</p></div>';
+  } else {
+    var html = "";
+    var currentDay = -1;
+    state.plan.forEach(function(slot, idx){
+      var day = Math.floor(idx / state.perDay);
+      if (day !== currentDay){
+        if (currentDay !== -1) html += "</div>";
+        currentDay = day;
+        var daySlots = state.plan.slice(day*state.perDay, (day+1)*state.perDay);
+        var dk = daySlots.reduce(function(s,x){ return s + x.meal.kcal*x.scale; },0);
+        var dp = daySlots.reduce(function(s,x){ return s + x.meal.p*x.scale; },0);
+        html += '<div class="day-head"><h3>Dia ' + (day+1) + '</h3><span>' +
+          num(dk) + ' kcal · ' + num(dp) + ' g proteína</span></div><div class="meals">';
+      }
+      var m = slot.meal, s = slot.scale;
+      var ings = m.ings.map(function(ing){
+        var base = BASE[ing[0]], prod = productFor(ing[0]);
+        var tag = prod.price === null ? ' <span class="tag-conf">preço por confirmar</span>' : '';
+        return '<li><span class="ing-name">' + esc(base.label) +
+          ' <span class="ing-store ' + storeClass(prod.store) + '">' +
+          esc(prod.store) + '</span>' + tag + '</span><span class="ing-qty">' +
+          fmtQty(ing[1]*s, base.unit) + '</span></li>';
+      }).join("");
+      html += '<article class="meal">' +
+        '<div class="meal-top"><span class="meal-type' + (slot.type === "lanche" ? " t-lanche" : "") + '">' +
+          TYPE_LABEL[slot.type] + '</span>' +
+          '<span class="meal-time">' + CLOCK + m.time + ' min</span></div>' +
+        '<h4>' + esc(m.title) + '</h4>' +
+        '<p class="desc">' + esc(m.desc) + '</p>' +
+        '<div class="macros"><span class="kcal">' + num(m.kcal*s) + ' kcal</span>' +
+          '<span>Proteína <b>' + num(m.p*s) + ' g</b></span>' +
+          '<span>Hidratos <b>' + num(m.c*s) + ' g</b></span>' +
+          '<span>Gordura <b>' + num(m.f*s) + ' g</b></span>' +
+          '<span>Fibra <b>' + num(m.fib*s) + ' g</b></span></div>' +
+        '<ul class="ings">' + ings + '</ul>' +
+        '<div class="meal-foot"><div class="meal-cost">' + (mealMissing(m) ? '≥ ' : '') + eur(mealCost(m,s)) +
+          '<small>custo dos ingredientes' + (mealMissing(m) ? ' (sem os preços por confirmar)' : '') + '</small></div>' +
+          '<button type="button" class="swap" data-swap="' + idx + '">' + SWAP + 'Trocar</button></div>' +
+      '</article>';
+    });
+    html += "</div>";
+    planEl.innerHTML = html;
+  }
+
+  /* Lista de compras */
+  var shopHtml = "";
+  ["Pingo Doce","Continente","Lidl"].forEach(function(store){
+    var storeItems = items.filter(function(it){ return it.prod.store === store; });
+    if (!storeItems.length) return;
+    var storeTotal = storeItems.reduce(function(s,it){ return s + (it.total || 0); },0);
+    var storeMissing = storeItems.some(function(it){ return it.total === null; });
+    shopHtml += '<div class="shop-store"><h3><span class="dot ' +
+      storeDot(store) + '"></span>' + store +
+      (store === "Lidl" ? ' <span class="tag-real">folheto 21–27/12/2026</span>'
+                        : ' <span class="tag-real">preços reais · 22/12/2026</span>') +
+      '<span class="store-total">' + (storeMissing ? "≥ " : "") + eur(storeTotal) + '</span></h3><ul class="shop-list">';
+    storeItems.forEach(function(it){
+      var meta;
+      if (it.prod.byWeight){
+        meta = it.prod.pack + " · usas " + fmtQty(it.qty, it.base.unit);
+      } else if (it.prod.price === null){
+        meta = (it.prod.pack ? it.prod.pack + " · " : "") + "usas " + fmtQty(it.qty, it.base.unit);
+      } else {
+        meta = it.packs + " × " + it.prod.pack + " · " + eur(it.prod.price) +
+          " (" + unitPrice(it.prod, it.base.unit) + ") · usas " + fmtQty(it.qty, it.base.unit);
+        if (it.leftover > it.prod.packQty*0.12)
+          meta += " · sobram " + fmtQty(it.leftover, it.base.unit);
+      }
+      if (it.prod.note) meta += " · " + it.prod.note;
+      var nameHtml = it.prod.url
+        ? '<a href="' + it.prod.url + '" target="_blank" rel="noopener">' + esc(it.prod.name) + '</a>'
+        : esc(it.prod.name);
+      var priceHtml = it.total === null
+        ? '<span class="tag-conf">preço por confirmar</span>'
+        : eur(it.total);
+      shopHtml += '<li><span><span class="p-name">' + nameHtml + '</span>' +
+        '<span class="p-meta">' + meta + '</span></span>' +
+        '<span class="p-price">' + priceHtml + '</span></li>';
+    });
+    shopHtml += "</ul></div>";
+  });
+  $("shopping-body").innerHTML = shopHtml || '<p class="fineprint">Sem produtos — ajusta os filtros para gerar um plano.</p>';
+  $("total-consumed").textContent = (missingCount ? "≥ " : "") + eur(t.cost);
+  $("total-checkout").textContent = (missingCount ? "≥ " : "") + eur(checkout);
+
+  state._items = items; state._totals = t; state._checkout = checkout; state._missing = missingCount;
+}
+
+function refresh(regenerate){
+  if (regenerate) buildPlan();
+  render();
+}
+
+/* ================= Eventos ================= */
+function bindRange(id, key){
+  $(id).addEventListener("input", function(e){
+    state[key] = Number(e.target.value);
+    refresh(true);
+  });
+}
+bindRange("meals","meals");
+bindRange("kcal","kcal");
+bindRange("protein","protein");
+bindRange("budget","budget");
+
+function bindSeg(id, key, numeric){
+  $(id).addEventListener("click", function(e){
+    var btn = e.target.closest("button"); if (!btn) return;
+    Array.prototype.forEach.call($(id).children, function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    state[key] = numeric ? Number(btn.dataset.v) : btn.dataset.v;
+    refresh(true);
+  });
+}
+bindSeg("perday","perDay",true);
+bindSeg("store","store",false);
+bindSeg("priority","priority",false);
+bindSeg("maxtime","maxTime",true);
+
+$("exclude").addEventListener("click", function(e){
+  var btn = e.target.closest("button"); if (!btn) return;
+  var on = btn.getAttribute("aria-pressed") !== "true";
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  state.exclude[btn.dataset.v] = on;
+  refresh(true);
+});
+
+$("generate").addEventListener("click", function(){
+  state.seed += 101;
+  refresh(true);
+  document.querySelector(".summary").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+
+document.addEventListener("click", function(e){
+  var swapBtn = e.target.closest("[data-swap]");
+  if (swapBtn){
+    var idx = Number(swapBtn.dataset.swap);
+    var slot = state.plan[idx];
+    var used = {};
+    state.plan.forEach(function(x,i){ if (i !== idx) used[x.meal.id] = (used[x.meal.id]||0)+1; });
+    state.seed += 37;
+    var next = pick(slot.type, slot.targetKcal, slot.targetProtein, used, slot.meal.id);
+    if (next){ slot.meal = next.meal; slot.scale = next.scale; render(); }
+    else showToast("Não há outra opção com estes filtros.");
+    return;
+  }
+  var fixBtn = e.target.closest("[data-fix]");
+  if (fixBtn){
+    state.priority = fixBtn.dataset.fix;
+    Array.prototype.forEach.call($("priority").children, function(b){
+      b.setAttribute("aria-pressed", b.dataset.v === state.priority ? "true" : "false");
+    });
+    refresh(true);
+  }
+});
+
+var toastTimer = null;
+function showToast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+
+$("copy-list").addEventListener("click", function(){
+  var items = state._items || [];
+  if (!items.length){ showToast("Ainda não há lista para copiar."); return; }
+  var lines = ["Lista de compras — plano de " + state.meals + " refeições", ""];
+  ["Pingo Doce","Continente","Lidl"].forEach(function(store){
+    var storeItems = items.filter(function(it){ return it.prod.store === store; });
+    if (!storeItems.length) return;
+    lines.push(store.toUpperCase() + (store === "Lidl" ? " (folheto 21–27/12/2026, lidl.pt; promoções podem variar por loja/stock; preços Lidl Plus assinalados)"
+      : store === "Continente" ? " (preços reais de 22/12/2026, continente.pt; sortido/disponibilidade podem variar por loja de entrega/código postal; descontos Cartão Continente não incluídos)"
+      : " (preços reais de 22/12/2026, pingodoce.pt)"));
+    storeItems.forEach(function(it){
+      var qtyTxt = it.prod.byWeight ? fmtQty(it.qty, it.base.unit) + " a peso"
+                 : (it.total === null ? fmtQty(it.qty, it.base.unit) + " (quantidade usada)"
+                                      : it.packs + " × " + it.prod.pack);
+      lines.push("- " + qtyTxt + " " + it.prod.name +
+        (it.total === null ? " — preço por confirmar" : " — " + eur(it.total)) +
+        (it.prod.url ? "\n  " + it.prod.url : ""));
+    });
+    lines.push("");
+  });
+  lines.push("Total no caixa: " + (state._missing ? "≥ " : "") + eur(state._checkout) +
+    (state._missing ? " (sem " + state._missing + " produto(s) com preço por confirmar)" : ""));
+  lines.push("Custo do que se come: " + (state._missing ? "≥ " : "") + eur(state._totals.cost));
+  lines.push("Preços verificados a 22/12/2026: Pingo Doce e Continente nas lojas online (podem variar na loja física; no Continente o sortido/disponibilidade pode depender da loja de entrega/código postal e os descontos do Cartão Continente não estão incluídos); Lidl só promoções do folheto 21–27/12/2026, sujeitas a loja/stock. Sem preço confirmado = fora dos totais.");
+  var text = lines.join("\n");
+  function done(){ showToast("Lista copiada. Cola onde quiseres."); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(err){ showToast("Não foi possível copiar neste navegador."); }
+    document.body.removeChild(ta);
+  }
+});
+
+refresh(true);
+</script>
+</body>
+</html>
